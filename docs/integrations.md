@@ -14,13 +14,15 @@ credential or config means Jarvis runs without that source, never crashes.
 
 ## At a glance
 
-| Integration | Via | Server / endpoint | Tool(s) | Auth | Status |
-|---|---|---|---|---|---|
-| **GitHub** | Official remote MCP server | `https://api.githubcopilot.com/mcp/` | `list_issues` | `GITHUB_PERSONAL_ACCESS_TOKEN` (Bearer) | ✅ Live |
-| **Google Calendar** | Official remote MCP server | `https://calendarmcp.googleapis.com/mcp/v1` | `list_events` | Google OAuth 2.0 (Bearer access token) | ⚠️ Gated |
-| **Gmail** | Official remote MCP server (planned) | `https://gmailmcp.googleapis.com/mcp/v1` | TBD | Google OAuth 2.0 | ⛔ Not wired |
-| **Local `claude` CLI** | Phase 2 executor (`jarvis do`) | `claude -p … --output-format json` in a worktree | Read/Write/Edit/Bash (built-in) | Claude subscription login (**no API key**) | ✅ Live |
-| **Folder** | Local filesystem | `<config>/streams/*` | — | none | ✅ Live (not external) |
+| Integration | Via | Auth | Status |
+|---|---|---|---|
+| [**GitHub**](#github--live) | Official remote MCP server | `GITHUB_PERSONAL_ACCESS_TOKEN` (Bearer) | ✅ Live |
+| [**Google Calendar**](#google-calendar--built-gated) | Official remote MCP server | Google OAuth 2.0 (Bearer access token) | ⚠️ Gated |
+| [**Gmail**](#gmail--planned) | Official remote MCP server (planned) | Google OAuth 2.0 | ⛔ Not wired |
+| [**Local `claude` CLI**](#local-claude-cli--phase-2-executor) | Phase 2 executor (`jarvis do`) | Claude subscription login (**no API key**) | ✅ Live |
+| **Folder** | Local filesystem, `<config>/streams/*` | none | ✅ Live (not external) |
+
+Each integration's endpoint and MCP tool are in its section below.
 
 ---
 
