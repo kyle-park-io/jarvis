@@ -64,17 +64,17 @@ screen**, sometimes labeled **Google Auth Platform**.)*
    to register.
 4. Create, then **copy the Client ID and Client secret**.
 
-## 5. Put the credentials in `~/jarvis/.env`
+## 5. Put the credentials in `~/.config/jarvis/.env`
 
 Your secrets live next to your Jarvis data (not in the code repo). Edit
-`~/jarvis/.env` (create it from `.env.example` if missing) and fill:
+`~/.config/jarvis/.env` (create it from `.env.example` if missing) and fill:
 
 ```
 GOOGLE_OAUTH_CLIENT_ID=<your client id>.apps.googleusercontent.com
 GOOGLE_OAUTH_CLIENT_SECRET=<your client secret>
 ```
 
-*(If you use a non-default data directory, it's `$JARVIS_HOME/.env`.)*
+*(On macOS or Windows, or with `JARVIS_HOME` set, the folder differs; see [data-contract.md](../data-contract.md#where-the-files-live).)*
 
 ## 6. Authorize Jarvis (one-time browser consent)
 
@@ -90,7 +90,7 @@ Jarvis prints a URL and waits. Open it, sign in, and approve:
 - Approve the **read-only Calendar** access.
 
 The browser redirects to Jarvis's local server, which stores your tokens in
-`~/jarvis/google-token.json`. You should see **"Authorized — tokens saved."**
+`~/.config/jarvis/google-token.json`. You should see **"Authorized — tokens saved."**
 
 > Times out after 5 minutes if you don't finish — just run `pnpm jarvis auth google`
 > again.
@@ -109,12 +109,12 @@ again unless you revoke access or delete `google-token.json`.
 
 ## Notes & troubleshooting
 
-- **Security:** `~/jarvis/.env` and `~/jarvis/google-token.json` hold secrets —
+- **Security:** `~/.config/jarvis/.env` and `~/.config/jarvis/google-token.json` hold secrets —
   they live outside the code repo and must never be committed (the repo's
   `.gitignore` covers `.env`).
 - **No Google set up?** Jarvis is fail-safe: with no credentials or token it
   assumes **0 committed hours** and works exactly as before.
-- **Re-authorize / switch account:** delete `~/jarvis/google-token.json` and run
+- **Re-authorize / switch account:** delete `~/.config/jarvis/google-token.json` and run
   `pnpm jarvis auth google` again.
 - **"access_denied" / you clicked Cancel:** Jarvis reports it and exits — just
   re-run and approve.

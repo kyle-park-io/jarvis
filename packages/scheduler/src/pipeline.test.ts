@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ensureDataRoot } from '@jarvis/store';
+import { ensureDirs, pathsUnder } from '@jarvis/store';
 import { folderConnector } from '@jarvis/connectors';
 import { runDailyPlan } from './pipeline';
 
@@ -10,7 +10,7 @@ describe('runDailyPlan', () => {
   let dataRoot: string;
   beforeEach(() => {
     dataRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-sched-'));
-    ensureDataRoot(dataRoot);
+    ensureDirs(pathsUnder(dataRoot));
     fs.mkdirSync(path.join(dataRoot, 'streams'));
     fs.writeFileSync(
       path.join(dataRoot, 'config.yaml'),
@@ -31,7 +31,7 @@ streams:
     fs.writeFileSync(path.join(dataRoot, 'streams', 'work.md'), '- [ ] Do work', 'utf8');
 
     const result = await runDailyPlan({
-      dataRoot,
+      paths: pathsUnder(dataRoot),
       connectors: [folderConnector(path.join(dataRoot, 'streams'))],
       date: '2026-07-14', // Tuesday, 4 remaining workdays
     });

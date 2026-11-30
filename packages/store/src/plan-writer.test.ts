@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { renderPlan, writePlan } from './plan-writer';
-import { ensureDataRoot } from './paths';
+import { ensureDirs, pathsUnder } from './paths';
 import type { Allocation, Alert } from '@jarvis/core';
 
 const allocation: Allocation = {
@@ -46,7 +46,7 @@ describe('writePlan', () => {
   let dir: string;
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-plan-'));
-    ensureDataRoot(dir);
+    ensureDirs(pathsUnder(dir));
   });
   afterEach(() => {
     fs.rmSync(dir, { recursive: true, force: true });

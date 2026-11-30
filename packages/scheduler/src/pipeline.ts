@@ -1,9 +1,9 @@
 import { allocate, type Allocation, type Alert } from '@jarvis/core';
-import { openDb, loadConfig, getTasks, getWeekLogs, syncSourceTasks, writePlan } from '@jarvis/store';
+import { openDb, loadConfig, getTasks, getWeekLogs, syncSourceTasks, writePlan, type JarvisPaths } from '@jarvis/store';
 import type { Connector } from '@jarvis/connectors';
 
 export interface RunDailyPlanOptions {
-  dataRoot: string;
+  paths: JarvisPaths;
   connectors: Connector[];
   date: string;
   committedHoursToday?: number;
@@ -16,9 +16,9 @@ export interface DailyPlanResult {
 }
 
 export async function runDailyPlan(options: RunDailyPlanOptions): Promise<DailyPlanResult> {
-  const { dataRoot, connectors, date, committedHoursToday = 0 } = options;
-  const config = loadConfig(dataRoot);
-  const db = openDb(dataRoot);
+  const { paths, connectors, date, committedHoursToday = 0 } = options;
+  const config = loadConfig(paths.config);
+  const db = openDb(paths.data);
   try {
     for (const connector of connectors) {
       const tasks = await connector.pull();
@@ -38,7 +38,7 @@ export async function runDailyPlan(options: RunDailyPlanOptions): Promise<DailyP
     });
 
     const streamNames = Object.fromEntries(config.streams.map((s) => [s.id, s.name]));
-    const planPath = writePlan(dataRoot, allocation, alerts, streamNames);
+    const planPath = writePlan(paths.data, allocation, alerts, streamNames);
     return { allocation, alerts, planPath };
   } finally {
     db.close();

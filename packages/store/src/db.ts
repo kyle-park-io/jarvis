@@ -10,8 +10,8 @@ export function openDatabase(file: string): DB {
   return db;
 }
 
-export function openDb(dataRoot: string): DB {
-  return openDatabase(path.join(dataRoot, 'jarvis.db'));
+export function openDb(dataDir: string): DB {
+  return openDatabase(path.join(dataDir, 'jarvis.db'));
 }
 
 function migrate(db: DB): void {

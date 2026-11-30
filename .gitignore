@@ -21,7 +21,7 @@ coverage/
 .idea/
 .vscode/
 
-# Jarvis runtime data lives OUTSIDE this repo (~/jarvis),
+# Jarvis runtime data lives OUTSIDE this repo (docs/data-contract.md),
 # but ignore any local scratch just in case.
 /data/
 *.db

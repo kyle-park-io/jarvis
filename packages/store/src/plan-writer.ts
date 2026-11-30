@@ -30,12 +30,12 @@ export function renderPlan(
 }
 
 export function writePlan(
-  dataRoot: string,
+  dataDir: string,
   allocation: Allocation,
   alerts: Alert[],
   streamNames: Record<string, string>,
 ): string {
-  const file = path.join(dataRoot, 'plans', `${allocation.date}.md`);
+  const file = path.join(dataDir, 'plans', `${allocation.date}.md`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, renderPlan(allocation, alerts, streamNames), 'utf8');
   return file;

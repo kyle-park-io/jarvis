@@ -3,13 +3,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { allocate } from '@jarvis/core';
-import { ensureDataRoot, loadConfig, openDb, upsertTask, getTasks, addTimeLog, getWeekLogs, writePlan } from './index';
+import { ensureDirs, pathsUnder, loadConfig, openDb, upsertTask, getTasks, addTimeLog, getWeekLogs, writePlan } from './index';
 
 describe('store integration: config -> db -> allocate -> plan file', () => {
   let dir: string;
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-int-'));
-    ensureDataRoot(dir);
+    ensureDirs(pathsUnder(dir));
   });
   afterEach(() => {
     fs.rmSync(dir, { recursive: true, force: true });

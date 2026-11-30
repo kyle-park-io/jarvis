@@ -30,7 +30,7 @@ apps/{cli, web, bot, mcp}
 ```
 
 - **`core`** = the pure allocation engine. **No I/O, no external deps.** Dependency arrows always point toward `core`. **Target 100% test coverage.**
-- Runtime data source: **`~/jarvis`** — SQLite `jarvis.db` + human-readable `plans/YYYY-MM-DD.md`. **Separate from this code repo.**
+- Runtime files: one folder per kind (config, data, state, cache), resolved in `packages/store/src/paths.ts` and listed in [`docs/data-contract.md`](./docs/data-contract.md#where-the-files-live). SQLite `jarvis.db` + human-readable `plans/YYYY-MM-DD.md` live in the data folder. **Separate from this code repo.**
 
 ## Automation phases
 

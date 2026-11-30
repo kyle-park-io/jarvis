@@ -39,13 +39,13 @@ export function classifyCallback(rawUrl: string): Callback {
 
 /** Run the loopback OAuth consent flow and persist the resulting tokens. */
 export async function runGoogleAuth(deps: {
-  dataRoot: string;
+  configDir: string;
   env: Record<string, string | undefined>;
   out: (s: string) => void;
 }): Promise<number> {
   const cfg = googleClientConfigFromEnv(deps.env);
   if (!cfg) {
-    deps.out('Set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET in <dataRoot>/.env first.\n');
+    deps.out('Set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET in <config folder>/.env first.\n');
     return 1;
   }
 
@@ -70,7 +70,7 @@ export async function runGoogleAuth(deps: {
         }
         try {
           const { tokens } = await client.getToken(result.code);
-          writeGoogleToken(deps.dataRoot, mergeCreds(readGoogleToken(deps.dataRoot) ?? {}, tokens as GoogleCreds));
+          writeGoogleToken(deps.configDir, mergeCreds(readGoogleToken(deps.configDir) ?? {}, tokens as GoogleCreds));
           res.writeHead(200, { 'Content-Type': 'text/plain' }).end('Jarvis is authorized. You can close this tab.');
           deps.out('Authorized — tokens saved.\n');
           settle(0);
@@ -98,7 +98,7 @@ export async function runGoogleAuth(deps: {
 
     server.listen(0, '127.0.0.1', () => {
       const { port } = server.address() as AddressInfo;
-      client = createOAuthClient({ ...cfg, redirectUri: `http://127.0.0.1:${port}/oauth2callback`, dataRoot: deps.dataRoot });
+      client = createOAuthClient({ ...cfg, redirectUri: `http://127.0.0.1:${port}/oauth2callback`, configDir: deps.configDir });
       deps.out(`\nOpen this URL, sign in, and approve:\n\n  ${buildConsentUrl(client, CALENDAR_SCOPES)}\n\nWaiting for the redirect...\n`);
       timer = setTimeout(() => {
         deps.out('Timed out waiting for authorization (5 min). Run `jarvis auth google` again.\n');
