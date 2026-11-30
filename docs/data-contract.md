@@ -50,16 +50,16 @@ belongs in it.
 
 What matters about a path isn't its format, it's what you lose by deleting it.
 
-| Path | Lifecycle | Written by | If you delete it |
-|---|---|---|---|
-| `<config>/config.yaml` | **Input** (human-authored) | you | no streams, budgets, or connector config until you rewrite it — nothing regenerates it. |
-| `<config>/.env` | **Input** (human-authored) | you | every credential-gated feature reverts to its unconfigured state (fail-safe, not a crash). |
-| `<config>/streams/*.md` | **Input** (human-authored) | you | that stream's folder tasks disappear from the database on the next sync, not just from the file. |
-| `<data>/jarvis.db` | **State** (machine-owned) | `today` / `plan` / `alerts` / `log` | all logged history — every task's status and every logged hour — is gone; every connector re-syncs from scratch next run. |
-| `<config>/google-token.json` | **State** (machine-owned) | `auth google` | Calendar stops working until you run `pnpm jarvis auth google` again — re-auth, not data loss. |
-| `<data>/plans/YYYY-MM-DD.md` | **Output** (machine-written, human-read) | `today` / `plan` / `alerts` | nothing of lasting value — regenerated the next time any of those three runs for that date. |
-| `<state>/audit.log` | **Output** (machine-written, human-read) | `do` | that run's Phase 2 execution record is gone; nothing regenerates it, so it's worth backing up if that history matters to you. |
-| `<cache>/work/<owner>-<repo>-<N>-<ts>/` | **Scratch** | `do` | nothing. Safe to delete anytime — nothing reads it back. |
+| Folder | Path | Lifecycle | Written by | If you delete it |
+|---|---|---|---|---|
+| `<config>` | `config.yaml` | **Input** (human-authored) | you | no streams, budgets, or connector config until you rewrite it — nothing regenerates it. |
+| `<config>` | `.env` | **Input** (human-authored) | you | every credential-gated feature reverts to its unconfigured state (fail-safe, not a crash). |
+| `<config>` | `streams/*.md` | **Input** (human-authored) | you | that stream's folder tasks disappear from the database on the next sync, not just from the file. |
+| `<data>` | `jarvis.db` | **State** (machine-owned) | `today` / `plan` / `alerts` / `log` | all logged history — every task's status and every logged hour — is gone; every connector re-syncs from scratch next run. |
+| `<config>` | `google-token.json` | **State** (machine-owned) | `auth google` | Calendar stops working until you run `pnpm jarvis auth google` again — re-auth, not data loss. |
+| `<data>` | `plans/<date>.md` | **Output** (machine-written, human-read) | `today` / `plan` / `alerts` | nothing of lasting value — regenerated the next time any of those three runs for that date. |
+| `<state>` | `audit.log` | **Output** (machine-written, human-read) | `do` | that run's Phase 2 execution record is gone; nothing regenerates it, so it's worth backing up if that history matters to you. |
+| `<cache>` | `work/<run>/` | **Scratch** | `do` | nothing. Safe to delete anytime — nothing reads it back. |
 
 ## Command → effects
 
@@ -112,7 +112,7 @@ telling you why.
    forever, stale and un-updated, until the token comes back.
 
 4. **A past-dated `plan` overwrites that day's file.** `pnpm jarvis plan
-   --date=2026-01-01` writes straight to `plans/2026-01-01.md`
+   --date=2026-01-01` writes straight to `<data>/plans/2026-01-01.md`
    (`packages/store/src/plan-writer.ts`) — there's no "don't touch history"
    guard. Re-running a plan for a past date replaces whatever was there.
 
