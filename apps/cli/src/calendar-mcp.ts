@@ -37,14 +37,14 @@ export function dayWindow(date: string): { startTime: string; endTime: string } 
  * commands that never query touch no network.
  */
 export function createCalendarProvider(params: {
-  dataRoot: string;
+  configDir: string;
   env: Record<string, string | undefined>;
   url?: string;
 }): { committedHours: (date: string) => Promise<number>; close: () => Promise<void> } | undefined {
   const cfg = googleClientConfigFromEnv(params.env);
-  if (!cfg || !hasGoogleAuth(params.dataRoot, params.env)) return undefined;
+  if (!cfg || !hasGoogleAuth(params.configDir, params.env)) return undefined;
 
-  const oauth = createOAuthClient({ ...cfg, dataRoot: params.dataRoot });
+  const oauth = createOAuthClient({ ...cfg, configDir: params.configDir });
   const url = params.url ?? CALENDAR_MCP_URL;
   let client: Client | undefined;
   let connecting: Promise<Client> | undefined;

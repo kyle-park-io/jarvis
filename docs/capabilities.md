@@ -38,7 +38,7 @@ writes.
 | Capability | Status | Notes |
 |---|---|---|
 | Weekly-budget allocation, daily plan, time logging, alerts (dropped balls / falling behind) | ✅ Live | The core planning engine — computes each day's allocation from every stream's weekly budget and flags streams that are falling behind or have a dropped ball. |
-| Folder connector (`streams/*.md`) | ✅ Live | Reads tasks from `<dataRoot>/streams/*.md`. |
+| Folder connector (`streams/*.md`) | ✅ Live | Reads tasks from `<config>/streams/*.md` ([where that is](data-contract.md#where-the-files-live)). |
 | GitHub issues connector | ✅ Live | Needs a GitHub personal access token. See [integrations.md](integrations.md). |
 | Google Calendar committed hours | ⚠️ Gated | The official Calendar MCP server is restricted to Google Workspace / Developer-Preview accounts, so a personal `@gmail.com` account cannot use it. See [integrations.md](integrations.md) for the full story. |
 | Gmail | ⛔ Not wired | No connector is wired in. |

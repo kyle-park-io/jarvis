@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { toISODate, isExecutionAllowed } from '@jarvis/core';
-import { resolveDataRoot, loadConfig, type GithubRepoConfig } from '@jarvis/store';
+import { resolvePaths, ensureDirs, loadConfig, type GithubRepoConfig } from '@jarvis/store';
 import { folderConnector } from '@jarvis/connectors';
 import type { Connector } from '@jarvis/connectors';
 import { parseIssueRef, executeIssue } from '@jarvis/agent';
@@ -11,28 +11,33 @@ import { createGithubConnector } from './github-mcp';
 import { createCalendarProvider } from './calendar-mcp';
 import { runGoogleAuth } from './auth-command';
 
-const dataRoot = resolveDataRoot();
+// Per-kind folders (config, data, state, cache); see packages/store/src/paths.ts
+// and docs/data-contract.md. A 0.2-era ~/jarvis folder keeps working and prints
+// the commands to move it on stderr.
+const { paths, notice } = resolvePaths();
+if (notice) process.stderr.write(notice);
 
-// Load secrets from `<dataRoot>/.env` if present (Node 22+ native, no
-// dependency). Secrets live next to the data (config.yaml, tasks.db), outside
-// this code repo, so the path is identical in dev and when installed globally.
-// Optional — values can also come straight from the process environment.
-// (JARVIS_HOME itself must be an exported env var, since it locates this file.)
+// Load secrets from `<config folder>/.env` if present (Node 22+ native, no
+// dependency). They live next to config.yaml, outside this code repo, so the
+// path is identical in dev and when installed globally. Optional: values can
+// also come straight from the process environment. (JARVIS_HOME itself must be
+// an exported env var, since it locates this file.)
 try {
-  process.loadEnvFile(path.join(dataRoot, '.env'));
+  process.loadEnvFile(path.join(paths.config, '.env'));
 } catch {
-  // No .env in the data directory — that's fine.
+  // No .env in the config folder; that's fine.
 }
 
 async function main(): Promise<number> {
-  const connectors: Connector[] = [folderConnector(path.join(dataRoot, 'streams'))];
+  ensureDirs(paths);
+  const connectors: Connector[] = [folderConnector(path.join(paths.config, 'streams'))];
 
   // Register the live GitHub connector only when config + token are present.
   // A missing/unreadable config must not break commands like `help`/`log`, so
   // load defensively here; `plan`/`alerts` re-load and surface real errors.
   let githubRepos: GithubRepoConfig[] = [];
   try {
-    githubRepos = loadConfig(dataRoot).github?.repos ?? [];
+    githubRepos = loadConfig(paths.config).github?.repos ?? [];
   } catch {
     githubRepos = [];
   }
@@ -42,7 +47,7 @@ async function main(): Promise<number> {
   });
   if (github) connectors.push(github.connector);
 
-  const calendar = createCalendarProvider({ dataRoot, env: process.env });
+  const calendar = createCalendarProvider({ configDir: paths.config, env: process.env });
 
   // A calendar hiccup must never break the daily plan: fall back to 0 + warn.
   const committedHoursProvider = calendar
@@ -60,14 +65,14 @@ async function main(): Promise<number> {
 
   try {
     return await runCli(process.argv.slice(2), {
-      dataRoot,
+      paths,
       connectors,
       today: toISODate(new Date()),
       out: (text) => process.stdout.write(text),
       committedHoursProvider,
       runAuth: async (provider) =>
         provider === 'google'
-          ? runGoogleAuth({ dataRoot, env: process.env, out: (t) => process.stdout.write(t) })
+          ? runGoogleAuth({ configDir: paths.config, env: process.env, out: (t) => process.stdout.write(t) })
           : (process.stdout.write(`Unknown auth provider: ${provider}\n`), 1),
       runDo: async (ref) => {
         let parsed;
@@ -83,7 +88,7 @@ async function main(): Promise<number> {
         // empty allowlist so an unconfigured repo is refused, fail-safe.
         let allowed: string[] = [];
         try {
-          allowed = loadConfig(dataRoot).execution?.repos ?? [];
+          allowed = loadConfig(paths.config).execution?.repos ?? [];
         } catch {
           allowed = [];
         }
@@ -111,8 +116,8 @@ async function main(): Promise<number> {
           number: parsed.number,
           title: issue.title,
           body: issue.body ?? '',
-          workRoot: path.join(dataRoot, 'work'),
-          auditPath: path.join(dataRoot, 'audit.log'),
+          workRoot: path.join(paths.cache, 'work'),
+          auditPath: path.join(paths.state, 'audit.log'),
         });
         if (!result.changed) {
           process.stdout.write(`Agent made no changes: ${result.resultSummary}\n`);

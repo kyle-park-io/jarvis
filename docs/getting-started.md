@@ -40,17 +40,19 @@ cd jarvis
 pnpm install
 ```
 
-### 2. Create the data directory
+### 2. Create the config folder
 
-Jarvis keeps all runtime data (config, tasks, plans) **outside this code
-repo**, in a data root: `~/jarvis` by default, or the `JARVIS_HOME`
-environment variable if set. This guide uses the default.
+Jarvis keeps everything it reads and writes **outside this code repo**, in
+one folder per kind: what you write goes in the config folder, the database
+and plans in the data folder. This guide uses the Linux and WSL paths
+(`~/.config/jarvis`, `~/.local/share/jarvis`); the macOS and Windows folders,
+and the `JARVIS_HOME` override, are in [data-contract.md](data-contract.md#where-the-files-live).
 
 ```bash
-mkdir -p ~/jarvis/streams
+mkdir -p ~/.config/jarvis/streams
 ```
 
-### 3. Write `~/jarvis/config.yaml`
+### 3. Write `~/.config/jarvis/config.yaml`
 
 Keys and defaults are defined in `packages/store/src/config.ts`. The schema
 is strict — an unknown key is a hard parse error, so start from exactly this
@@ -66,7 +68,7 @@ streams:
 
 ### 4. Write your first stream file
 
-Create `~/jarvis/streams/personal.md`. Two rules aren't obvious from looking
+Create `~/.config/jarvis/streams/personal.md`. Two rules aren't obvious from looking
 at the file, so both matter:
 
 - The **filename** (minus `.md`) is the stream id, and it must match a
@@ -88,17 +90,17 @@ at the file, so both matter:
 pnpm jarvis today
 ```
 
-This prints today's plan and writes `~/jarvis/plans/<today's date>.md`. There
+This prints today's plan and writes `~/.local/share/jarvis/plans/<today's date>.md`. There
 is no `jarvis` binary on `PATH` — every command is invoked through the root
 `pnpm jarvis <command>` script.
 
 ## Secrets
 
-Secrets live in `<dataRoot>/.env` (default `~/jarvis/.env`), never in this
-repo. Copy the template and fill in only what you need:
+Secrets live in `.env` in the config folder (`~/.config/jarvis/.env` on
+Linux and WSL), never in this repo. Copy the template and fill in only what you need:
 
 ```bash
-cp .env.example ~/jarvis/.env
+cp .env.example ~/.config/jarvis/.env
 ```
 
 See [`.env.example`](../.env.example) for the full list of variables and what
@@ -106,7 +108,7 @@ each one is for.
 
 ## Optional: the GitHub connector
 
-1. Put `GITHUB_PERSONAL_ACCESS_TOKEN` in `~/jarvis/.env`.
+1. Put `GITHUB_PERSONAL_ACCESS_TOKEN` in `~/.config/jarvis/.env`.
 2. Add a `github.repos` entry to `config.yaml`, mapping a repository to a
    stream:
 

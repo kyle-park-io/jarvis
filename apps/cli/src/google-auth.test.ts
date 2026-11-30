@@ -17,7 +17,7 @@ function tmp(): string {
 }
 
 describe('google token store', () => {
-  it('round-trips creds to <dataRoot>/google-token.json', () => {
+  it('round-trips creds to <config folder>/google-token.json', () => {
     const dir = tmp();
     expect(readGoogleToken(dir)).toBeUndefined();
     writeGoogleToken(dir, { refresh_token: 'r', access_token: 'a', expiry_date: 123 });
@@ -73,7 +73,7 @@ describe("createOAuthClient 'tokens' listener", () => {
   it('persists refreshed tokens, merging so refresh_token is never dropped', () => {
     const dir = tmp();
     writeGoogleToken(dir, { refresh_token: 'keep', access_token: 'old' });
-    const client = createOAuthClient({ clientId: 'i', clientSecret: 's', dataRoot: dir });
+    const client = createOAuthClient({ clientId: 'i', clientSecret: 's', configDir: dir });
     client.emit('tokens', { access_token: 'new', expiry_date: 42 });
     expect(readGoogleToken(dir)).toEqual({ refresh_token: 'keep', access_token: 'new', expiry_date: 42 });
   });

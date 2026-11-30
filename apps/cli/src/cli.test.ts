@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ensureDataRoot } from '@jarvis/store';
+import { ensureDirs, pathsUnder } from '@jarvis/store';
 import { folderConnector } from '@jarvis/connectors';
 import { runCli, type CliDeps } from './cli';
 
@@ -12,7 +12,7 @@ describe('runCli', () => {
 
   beforeEach(() => {
     dataRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-cli-'));
-    ensureDataRoot(dataRoot);
+    ensureDirs(pathsUnder(dataRoot));
     fs.mkdirSync(path.join(dataRoot, 'streams'));
     fs.writeFileSync(
       path.join(dataRoot, 'config.yaml'),
@@ -33,7 +33,7 @@ streams:
 
   function deps(): CliDeps {
     return {
-      dataRoot,
+      paths: pathsUnder(dataRoot),
       connectors: [folderConnector(path.join(dataRoot, 'streams'))],
       today: '2026-07-14',
       out: (text) => {

@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import { runDailyPlan } from '@jarvis/scheduler';
 import type { Connector } from '@jarvis/connectors';
-import { openDb, addTimeLog } from '@jarvis/store';
+import { openDb, addTimeLog, type JarvisPaths } from '@jarvis/store';
 import { formatAlerts } from './render';
 
 export interface CliDeps {
-  dataRoot: string;
+  paths: JarvisPaths;
   connectors: Connector[];
   today: string;
   out: (text: string) => void;
@@ -45,7 +45,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
         ? await deps.committedHoursProvider(deps.today)
         : undefined;
       const result = await runDailyPlan({
-        dataRoot: deps.dataRoot,
+        paths: deps.paths,
         connectors: deps.connectors,
         date: deps.today,
         committedHoursToday,
@@ -71,7 +71,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
         return 1;
       }
       const date = values.date ?? deps.today;
-      const db = openDb(deps.dataRoot);
+      const db = openDb(deps.paths.data);
       try {
         addTimeLog(db, { date, streamId, hours });
       } finally {
@@ -109,7 +109,7 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
 async function showPlan(deps: CliDeps, date: string): Promise<number> {
   const committedHoursToday = deps.committedHoursProvider ? await deps.committedHoursProvider(date) : undefined;
   const result = await runDailyPlan({
-    dataRoot: deps.dataRoot,
+    paths: deps.paths,
     connectors: deps.connectors,
     date,
     committedHoursToday,

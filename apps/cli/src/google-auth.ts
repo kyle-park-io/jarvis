@@ -11,20 +11,21 @@ export interface GoogleCreds {
   token_type?: string;
 }
 
-export function googleTokenPath(dataRoot: string): string {
-  return path.join(dataRoot, 'google-token.json');
+export function googleTokenPath(configDir: string): string {
+  return path.join(configDir, 'google-token.json');
 }
 
-export function readGoogleToken(dataRoot: string): GoogleCreds | undefined {
+export function readGoogleToken(configDir: string): GoogleCreds | undefined {
   try {
-    return JSON.parse(fs.readFileSync(googleTokenPath(dataRoot), 'utf8')) as GoogleCreds;
+    return JSON.parse(fs.readFileSync(googleTokenPath(configDir), 'utf8')) as GoogleCreds;
   } catch {
     return undefined;
   }
 }
 
-export function writeGoogleToken(dataRoot: string, creds: GoogleCreds): void {
-  fs.writeFileSync(googleTokenPath(dataRoot), `${JSON.stringify(creds, null, 2)}\n`);
+export function writeGoogleToken(configDir: string, creds: GoogleCreds): void {
+  fs.mkdirSync(configDir, { recursive: true });
+  fs.writeFileSync(googleTokenPath(configDir), `${JSON.stringify(creds, null, 2)}\n`);
 }
 
 /** Incoming creds win, except a missing refresh_token keeps the existing one. */
@@ -43,30 +44,30 @@ export function googleClientConfigFromEnv(
   return { clientId, clientSecret };
 }
 
-export function hasGoogleAuth(dataRoot: string, env: Record<string, string | undefined>): boolean {
-  return googleClientConfigFromEnv(env) !== undefined && readGoogleToken(dataRoot)?.refresh_token !== undefined;
+export function hasGoogleAuth(configDir: string, env: Record<string, string | undefined>): boolean {
+  return googleClientConfigFromEnv(env) !== undefined && readGoogleToken(configDir)?.refresh_token !== undefined;
 }
 
 /**
  * Build an OAuth2Client seeded with any stored creds. Refreshed tokens are
- * merged back into <dataRoot>/google-token.json via the 'tokens' event so a
+ * merged back into <config folder>/google-token.json via the 'tokens' event so a
  * refresh that omits refresh_token never drops it.
  */
 export function createOAuthClient(params: {
   clientId: string;
   clientSecret: string;
   redirectUri?: string;
-  dataRoot: string;
+  configDir: string;
 }): OAuth2Client {
   const client = new OAuth2Client({
     clientId: params.clientId,
     clientSecret: params.clientSecret,
     redirectUri: params.redirectUri,
   });
-  const stored = readGoogleToken(params.dataRoot);
+  const stored = readGoogleToken(params.configDir);
   if (stored) client.setCredentials(stored);
   client.on('tokens', (tokens) => {
-    writeGoogleToken(params.dataRoot, mergeCreds(readGoogleToken(params.dataRoot) ?? {}, tokens as GoogleCreds));
+    writeGoogleToken(params.configDir, mergeCreds(readGoogleToken(params.configDir) ?? {}, tokens as GoogleCreds));
   });
   return client;
 }

@@ -136,4 +136,13 @@ describe('execution config section', () => {
   it('rejects unknown keys in execution (strict)', () => {
     expect(() => ConfigSchema.parse({ execution: { repos: [], extra: 1 } })).toThrow();
   });
+
+  it('names the config folder and the next step when config.yaml is missing', () => {
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-noconfig-'));
+    try {
+      expect(() => loadConfig(empty)).toThrow(`No config.yaml in ${empty}. Create it as docs/getting-started.md step 3 shows`);
+    } finally {
+      fs.rmSync(empty, { recursive: true, force: true });
+    }
+  });
 });

@@ -48,8 +48,14 @@ export const ConfigSchema = z.object({
 
 export type JarvisConfig = z.infer<typeof ConfigSchema>;
 
-export function loadConfig(dataRoot: string): JarvisConfig {
-  const file = path.join(dataRoot, 'config.yaml');
+export function loadConfig(configDir: string): JarvisConfig {
+  const file = path.join(configDir, 'config.yaml');
+  if (!fs.existsSync(file)) {
+    throw new Error(
+      `No config.yaml in ${configDir}. Create it as docs/getting-started.md step 3 shows, ` +
+        'or set JARVIS_HOME to a folder that has one.',
+    );
+  }
   const raw = fs.readFileSync(file, 'utf8');
   const parsed: unknown = parseYaml(raw) ?? {};
   return ConfigSchema.parse(parsed);

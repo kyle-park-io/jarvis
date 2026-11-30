@@ -15,6 +15,10 @@ See CLAUDE.md -> Working rules.
 
 ## [Unreleased]
 
+### Changed
+
+- Files move out of `~/jarvis` into one folder per kind: config in `~/.config/jarvis`, the database and plans in `~/.local/share/jarvis`, `audit.log` in `~/.local/state/jarvis`, `work/` clones in `~/.cache/jarvis` (Linux and WSL; macOS and Windows folders in `docs/data-contract.md`). An existing `~/jarvis` keeps working and Jarvis prints the commands to move it; `JARVIS_HOME` still keeps everything in one folder (#22)
+
 ### Added
 
 - CI rejects a pull request title that would make a bad commit subject on `main` — non-English (Korean/CJK) or not Conventional Commits (#20)
