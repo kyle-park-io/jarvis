@@ -18,8 +18,8 @@ Everything else is optional, and only unlocks a specific feature:
 
 | Optional | Unlocks |
 |---|---|
-| A GitHub personal access token with issue read | The GitHub issues connector |
-| `gh` CLI, logged in | `pnpm jarvis do` |
+| `gh` CLI, logged in | The GitHub issues connector, `pnpm jarvis do` |
+| A GitHub personal access token with issue read | The GitHub issues connector without `gh`, or with less access than your `gh` login |
 | `claude` CLI, logged in (Claude subscription) | `pnpm jarvis do` |
 | A Google **Workspace** account | Calendar committed-hours |
 
@@ -108,7 +108,9 @@ each one is for.
 
 ## Optional: the GitHub connector
 
-1. Put `GITHUB_PERSONAL_ACCESS_TOKEN` in `~/.config/jarvis/.env`.
+1. Log in with `gh auth login`. To use a narrower token instead, put
+   `GITHUB_PERSONAL_ACCESS_TOKEN` in `~/.config/jarvis/.env`; it takes
+   precedence over `gh`.
 2. Add a `github.repos` entry to `config.yaml`, mapping a repository to a
    stream:
 
