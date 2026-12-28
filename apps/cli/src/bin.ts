@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { toISODate, isExecutionAllowed } from '@jarvis/core';
+import { isExecutionAllowed } from '@jarvis/core';
 import { resolvePaths, ensureDirs, loadConfig, type GithubRepoConfig } from '@jarvis/store';
 import { folderConnector } from '@jarvis/connectors';
 import type { Connector } from '@jarvis/connectors';
@@ -10,6 +10,7 @@ import { runCli } from './cli';
 import { createGithubConnector } from './github-mcp';
 import { resolveGithubToken } from './github-token';
 import { createCalendarProvider } from './calendar-mcp';
+import { localISODate } from './local-date';
 import { runGoogleAuth } from './auth-command';
 
 // Per-kind folders (config, data, state, cache); see packages/store/src/paths.ts
@@ -74,7 +75,7 @@ async function main(): Promise<number> {
     return await runCli(process.argv.slice(2), {
       paths,
       connectors,
-      today: toISODate(new Date()),
+      today: localISODate(new Date()),
       out: (text) => process.stdout.write(text),
       committedHoursProvider,
       runAuth: async (provider) =>
