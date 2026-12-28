@@ -5,6 +5,7 @@ export function parseISODate(iso: string): Date {
   return new Date(Date.UTC(y, m - 1, d));
 }
 
+/** The UTC date of `d`: the inverse of `parseISODate`, not a way to ask for today. */
 export function toISODate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
