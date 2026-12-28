@@ -16,7 +16,7 @@ credential or config means Jarvis runs without that source, never crashes.
 
 | Integration | Via | Auth | Status |
 |---|---|---|---|
-| [**GitHub**](#github--live) | Official remote MCP server | `GITHUB_PERSONAL_ACCESS_TOKEN` (Bearer) | ✅ Live |
+| [**GitHub**](#github--live) | Official remote MCP server | `gh` login or `GITHUB_PERSONAL_ACCESS_TOKEN` (Bearer) | ✅ Live |
 | [**Google Calendar**](#google-calendar--built-gated) | Official remote MCP server | Google OAuth 2.0 (Bearer access token) | ⚠️ Gated |
 | [**Gmail**](#gmail--planned) | Official remote MCP server (planned) | Google OAuth 2.0 | ⛔ Not wired |
 | [**Local `claude` CLI**](#local-claude-cli--phase-2-executor) | Phase 2 executor (`jarvis do`) | Claude subscription login (**no API key**) | ✅ Live |
@@ -31,9 +31,9 @@ Each integration's endpoint and MCP tool are in its section below.
 - **What:** pulls open issues from configured repos and maps them to tasks.
 - **MCP server:** the official GitHub remote MCP server, `https://api.githubcopilot.com/mcp/` (Streamable HTTP transport).
 - **Tool:** `list_issues` (args `owner`, `repo`, `state`, `perPage`, cursor `after`). Cursor-paginated: Jarvis walks all pages (cap 10 pages / 1000 issues).
-- **Auth:** a (fine-grained) **personal access token** with issue read — `GITHUB_PERSONAL_ACCESS_TOKEN`, sent as `Authorization: Bearer <token>`. Available to all GitHub accounts (no Copilot subscription needed for issue reads).
+- **Auth:** sent as `Authorization: Bearer <token>`. `GITHUB_PERSONAL_ACCESS_TOKEN` when set, otherwise the token of your **`gh` login** (`gh auth token`, resolved in `apps/cli/src/github-token.ts`). The `gh` login has no expiry date to track but can do everything your `gh` can; a fine-grained personal access token with issue read is narrower and has to be renewed. Available to all GitHub accounts (no Copilot subscription needed for issue reads).
 - **Client:** `@modelcontextprotocol/sdk` `StreamableHTTPClientTransport` in `apps/cli/src/github-mcp.ts`; pure mapper in `packages/connectors/src/github.ts`.
-- **Config:** `config.yaml` `github: { repos: [{ repo: "owner/name", stream: "<id>" }] }`. No token or no config → folder-only (fail-safe).
+- **Config:** `config.yaml` `github: { repos: [{ repo: "owner/name", stream: "<id>" }] }`. No config → folder-only; no token → folder-only with a line on stderr saying how to log in (fail-safe).
 
 ## Google Calendar — built, gated
 
@@ -77,7 +77,7 @@ All secrets live in **`<config>/.env`** (`~/.config/jarvis/.env` on Linux and WS
 
 | Secret | Integration | Status |
 |---|---|---|
-| `GITHUB_PERSONAL_ACCESS_TOKEN` | GitHub MCP | used now |
+| `GITHUB_PERSONAL_ACCESS_TOKEN` | GitHub MCP | optional; the `gh` login is used without it |
 | `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | Google Calendar/Gmail MCP | used when Google is set up |
 | `ANTHROPIC_API_KEY` | — Phase 2 uses the local `claude` CLI (subscription), not the API | **not used** (kept for a possible always-on/serverless future) |
 

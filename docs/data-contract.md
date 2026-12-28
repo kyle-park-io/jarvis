@@ -106,7 +106,7 @@ telling you why.
    the plan.
 
 3. **But a missing token strands them instead.** With no
-   `GITHUB_PERSONAL_ACCESS_TOKEN`, the GitHub connector is never registered
+   `gh` login and no `GITHUB_PERSONAL_ACCESS_TOKEN`, the GitHub connector is never registered
    at all (`apps/cli/src/bin.ts`), so nothing syncs that source — its issues
    don't get deleted like surprise #2, they just linger in `jarvis.db`
    forever, stale and un-updated, until the token comes back.

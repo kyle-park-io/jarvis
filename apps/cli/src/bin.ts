@@ -8,6 +8,7 @@ import type { Connector } from '@jarvis/connectors';
 import { parseIssueRef, executeIssue } from '@jarvis/agent';
 import { runCli } from './cli';
 import { createGithubConnector } from './github-mcp';
+import { resolveGithubToken } from './github-token';
 import { createCalendarProvider } from './calendar-mcp';
 import { runGoogleAuth } from './auth-command';
 
@@ -28,6 +29,9 @@ try {
   // No .env in the config folder; that's fine.
 }
 
+/** The commands that pull tasks; only these need a GitHub token. */
+const SYNC_COMMANDS = ['today', 'plan', 'alerts'];
+
 async function main(): Promise<number> {
   ensureDirs(paths);
   const connectors: Connector[] = [folderConnector(path.join(paths.config, 'streams'))];
@@ -41,8 +45,11 @@ async function main(): Promise<number> {
   } catch {
     githubRepos = [];
   }
+  const needsGithub = githubRepos.length > 0 && SYNC_COMMANDS.includes(process.argv[2] ?? '');
+  const githubToken = needsGithub ? resolveGithubToken(process.env) : {};
+  if (githubToken.notice) process.stderr.write(githubToken.notice);
   const github = createGithubConnector({
-    token: process.env.GITHUB_PERSONAL_ACCESS_TOKEN,
+    token: githubToken.token,
     entries: githubRepos.map((r) => ({ repo: r.repo, streamId: r.stream, state: r.state })),
   });
   if (github) connectors.push(github.connector);

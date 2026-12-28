@@ -17,6 +17,7 @@ See CLAUDE.md -> Working rules.
 
 ### Changed
 
+- The GitHub connector uses your `gh` login when `GITHUB_PERSONAL_ACCESS_TOKEN` is not set, so there is no token to renew; without either, `today`, `plan` and `alerts` say how to log in and carry on with folder tasks (#24)
 - Files move out of `~/jarvis` into one folder per kind: config in `~/.config/jarvis`, the database and plans in `~/.local/share/jarvis`, `audit.log` in `~/.local/state/jarvis`, `work/` clones in `~/.cache/jarvis` (Linux and WSL; macOS and Windows folders in `docs/data-contract.md`). An existing `~/jarvis` keeps working and Jarvis prints the commands to move it; `JARVIS_HOME` still keeps everything in one folder (#22)
 
 ### Added
